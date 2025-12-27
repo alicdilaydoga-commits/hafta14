@@ -1,0 +1,74 @@
+select AVG (sut_lt) AS Expr1
+from alinan_sut
+
+SELECT * FROM alinan_sut 
+WHERE (sut_lt < 23)
+
+select sut_id, musteri_kodu, sut_fiyat,sut_lt,sut_tutar,tarih
+from alinan_sut
+where sut_lt < (select AVG(sut_lt) as Expr1
+from alinan_sut)
+
+select sut_id,musteri_kodu,sum (sut_tutar)AS Expr1
+from alinan_sut	
+where (musteri_kodu = 100) 
+
+select musteri_kodu, SUM(sut_tutar)AS Expr1
+from alinan_sut
+GROUP BY musteri_kodu
+
+select musteri_kodu,sut_tutar,urun_tutar
+from alinan_sut
+inner join verilen_urun ON
+alinan_sut.musteri_kodu =verilen_urun.musteri_kodu
+
+select alinan_sut.musteri_kodu,sum(urun_tutar)
+from alinan_sut 
+inner join 
+verilen_urun ON
+ alinan_sut.musteri_kodu =verilen_urun.musteri_kodu
+GROUP BY alinan_sut.musteri_kodu
+
+
+select alinan_sut.musteri_kodu,sum(urun_tutar)
+from alinan_sut 
+inner join 
+verilen_urun ON
+ alinan_sut.musteri_kodu =verilen_urun.musteri_kodu
+ where alinan_sut.musteri_kodu = 202
+GROUP BY alinan_sut.musteri_kodu
+order by alinan_sut.musteri_kodu desc
+
+
+create procedure musteri_hesap_getir
+@musteri_kodu int
+as begin
+select alinan_sut.musteri_kodu, sum (alinan_sut.sut_tutar), sum (verilen_urun,urun_tutar) as toplam
+from alinan_sut
+inner join verilen_urun
+on alinan_sut.musteri_kodu
+where (alinan_sut.musteri_kodu=@musteri_kodu
+
+group by alinan_sut.musteri_kodu
+order by alinan_sut.musteri_kodu desc
+end
+
+
+SELECT sum (sut_tutar)
+from alinan_sut
+where tarih BETWEEN '2014-11-01' AND '2014-11-30' ;
+
+create procedure alacakli_buay
+(@tarih1 date,
+@tarih2 date
+)
+as 
+begin
+SELECT sum (sut_tutar)
+from alinan_sut
+where tarih BETWEEN @tarih1 AND @tarih2 ;
+end
+
+exec alacakli_buay @tarih1 = '2015-03-01' , @tarih2 = '2015-03-30'
+
+
